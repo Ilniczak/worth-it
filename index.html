@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is a picking robot worth?</title>
+<meta name="description" content="How much a warehouse may pay for a picking robot, depending on how often the robot asks a person for help. Poland and Germany, 2027.">
+<style>
+:root{color-scheme:light;--page:#f7f7f5;--card:#fff;--ink:#191919;--soft:#666;--line:#e4e4e0;--one:#257de0;--two:#f47230;--focus:#191919}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#303030;--one:#338ced;--two:#e76624;--focus:#efefef}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:0 auto;padding:48px 24px 72px}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}.lead{font-size:18px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:32px 16px 56px}.result{display:contents}.result .card:first-child{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.big{font-size:clamp(34px,5vw,52px);font-weight:650;letter-spacing:-.03em;line-height:1.05;margin:2px 0 6px}
+.small{font-size:14px;color:var(--soft);margin:0}
+.switch{display:flex;gap:4px;background:var(--page);border-radius:8px;padding:4px;margin:0 0 16px;border:0}
+.switch label{flex:1;text-align:center;border-radius:6px;padding:7px 4px;cursor:pointer;font-size:14px;color:var(--soft)}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch label:has(:checked){background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line);font-weight:600}
+.switch label:has(:focus-visible){outline:2px solid var(--focus);outline-offset:1px}
+.row{margin:0 0 13px}.row label{display:flex;justify-content:space-between;gap:12px;font-size:14px}.row output{font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;margin:5px 0 0;accent-color:var(--ink)}
+legend{padding:0;font-size:13px;color:var(--soft);margin-bottom:6px}
+fieldset{border:0;padding:0;margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:12px;fill:var(--soft)}svg .name{fill:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:8px 0 6px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgb(0 0 0/.12);white-space:nowrap;display:none}
+.tip b{display:inline-block;min-width:88px}
+.plot{position:relative}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 12px 7px 0;border-top:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.wide{overflow-x:auto}
+details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:var(--soft)}
+section{margin-top:40px}a{color:inherit}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>What is a picking robot worth, if it asks for help?</h1>
+  <p class="lead">Move the sliders. The number is the highest price a warehouse can pay for one robot station and still not lose money compared with people doing the same job in 2027.</p>
+
+  <div class="grid">
+    <form class="card" id="controls">
+      <fieldset class="switch"><legend hidden>Country</legend>
+        <label><input type="radio" name="country" value="Poland" checked>Poland</label><label><input type="radio" name="country" value="Germany">Germany</label></fieldset>
+      <fieldset class="switch"><legend hidden>Shifts</legend>
+        <label><input type="radio" name="shifts" value="1">1 shift</label><label><input type="radio" name="shifts" value="2" checked>2 shifts</label><label><input type="radio" name="shifts" value="3">3 shifts</label></fieldset>
+      <div id="sliders"></div>
+      <button type="reset">Back to the start values</button>
+    </form>
+
+    <div class="result">
+      <div class="card">
+        <p class="small">The robot is worth at most</p>
+        <div class="big" id="worth" aria-live="polite"></div>
+        <p class="small" id="words"></p>
+        <hr>
+        <h2>How calls for help eat the value</h2>
+        <div class="legend"><span><i style="background:var(--one)"></i>help from a screen</span><span><i style="background:var(--two)"></i>somebody walks to the robot</span></div>
+        <div class="plot" id="plot"></div>
+        <details><summary>The same as a table</summary><div class="wide"><table id="table"></table></div></details>
+      </div>
+      <div class="card" style="margin-top:24px">
+        <h2>What moves the value most</h2>
+        <p class="small">Every bar changes one thing and leaves the rest as set above.</p>
+        <div id="bars" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Where the numbers come from</h2>
+    <div class="wide"><table id="sources"></table></div>
+    <p class="small" style="margin-top:12px">Robot makers do not publish prices, so the page turns the question around and gives the price that must not be exceeded. It leaves out floor space, integration with the warehouse software, redundancy pay and the value of shifts that nobody wants to work.</p>
+  </section>
+</main>
+<script id="model">
+// What is a picking robot worth, when it asks a person for help n times per 1,000 picks?
+// The tests and the numbers in the README use these same lines. All money in zloty.
+(function (root) {
+  const COUNTRY = {
+    // gross minimum wage, what the employer adds, paid and worked hours of one full-time person in a year
+    Poland: { month: 4950, extra: 0.2048 + 0.015, paid: 2008, worked: (2008 - 26 * 8) * 0.96 },
+    Germany: { hour: 14.6 * 4.44, extra: 0.21, paid: 2088, worked: (2088 - 9 * 8 - 20 * 8) * 0.95 },
+  };
+
+  const DEFAULTS = {
+    country: "Poland",
+    abovePay: 0, // how much more than the minimum wage people earn, 0.1 = 10%
+    person: 300, // picks per hour of a person at the same station
+    robot: 400, // picks per hour of the robot when nothing goes wrong
+    shifts: 2,
+    busy: 0.8, // share of the shift in which the station has work and runs
+    help: 15, // calls for help per 1,000 picks
+    helpSeconds: 6, // what a person needs to solve one
+    waiting: 2, // the helper is paid for this many times the seconds spent helping
+    stopSeconds: 8, // how long the robot stands still
+    silent: 0, // mistakes per 1,000 picks that nobody notices
+    mistake: 40, // what one of them costs
+    years: 5,
+    service: 0.08, // of the price, every year
+    interest: 0.07,
+  };
+
+  const hourly = (x) => {
+    const c = COUNTRY[x.country];
+    const year = (c.month ? c.month * 12 : c.hour * c.paid) * (1 + x.abovePay) * (1 + c.extra);
+    return year / c.worked;
+  };
+
+  function run(settings) {
+    const x = { ...DEFAULTS, ...settings };
+    const hour = hourly(x);
+    const people = (1000 / x.person) * hour; // cost of 1,000 picks by people
+    const help = ((x.help * x.helpSeconds * x.waiting) / 3600) * hour; // cost of help for 1,000 robot picks
+    const mistakes = x.silent * x.mistake;
+    const seconds = (1000 * 3600) / x.robot + x.help * x.stopSeconds; // for 1,000 robot picks
+    const thousands = (x.shifts * 2008 * x.busy * 3600) / seconds; // thousands of picks in a year
+    const saved = thousands * (people - help - mistakes); // per year, before paying for the robot
+    const yearly = 1 / x.years + x.service + x.interest / 2; // share of the price that every year costs
+    return { hour, people, help, mistakes, thousands, saved, worth: saved / yearly, yearly };
+  }
+
+  // calls for help per 1,000 picks at which a robot with this price only just pays off
+  function limit(settings, price, key = "help") {
+    let low = 0, high = 1000;
+    if (run({ ...settings, [key]: 0 }).worth < price) return null;
+    if (run({ ...settings, [key]: high }).worth > price) return Infinity;
+    for (let i = 0; i < 60; i++) {
+      const middle = (low + high) / 2;
+      if (run({ ...settings, [key]: middle }).worth > price) low = middle; else high = middle;
+    }
+    return low;
+  }
+
+  root.model = { COUNTRY, DEFAULTS, run, limit, hourly };
+})(window);
+</script>
+<script>
+const M = window.model, $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const WALK = { helpSeconds: 90, waiting: 1, stopSeconds: 120 };
+const money = (v) => (v <= 0 ? "nothing" : Math.round(v / 1000).toLocaleString("en-GB").replace(/,/g, " ") + " 000 zł");
+const short = (v) => Math.round(v / 1000).toLocaleString("en-GB").replace(/,/g, " ") + "k";
+const S = [
+  ["help", "Calls for help per 1,000 picks", 0, 150, 1, (v) => v],
+  ["helpSeconds", "Time to solve one call", 2, 120, 1, (v) => v + " s"],
+  ["stopSeconds", "Robot stands still per call", 2, 180, 1, (v) => v + " s"],
+  ["silent", "Mistakes nobody notices, per 1,000", 0, 5, 0.1, (v) => v.toFixed(1)],
+  ["mistake", "Cost of one such mistake", 5, 150, 5, (v) => v + " zł"],
+  ["robot", "Robot, picks per hour", 100, 900, 10, (v) => v],
+  ["person", "Person at the same station, picks per hour", 80, 700, 10, (v) => v],
+  ["abovePay", "Pay above the minimum wage", 0, 0.6, 0.05, (v) => Math.round(100 * v) + "%"],
+  ["busy", "Share of the shift with work", 0.3, 1, 0.05, (v) => Math.round(100 * v) + "%"],
+  ["years", "Years in use", 2, 10, 1, (v) => v],
+];
+const x = { ...M.DEFAULTS };
+for (const [key, name, min, max, step] of S) {
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = `<label for="${key}"><span>${name}</span><output id="o-${key}" for="${key}"></output></label><input type="range" id="${key}" min="${min}" max="${max}" step="${step}">`;
+  $("sliders").append(row);
+}
+const make = (parent, tag, set, text) => { const e = document.createElementNS(NS, tag); for (const k in set) e.setAttribute(k, set[k]); if (text != null) e.textContent = text; parent.append(e); return e; };
+
+function lines() {
+  const box = $("plot"), W = Math.max(300, box.clientWidth || 640), H = 280, L = 46, R = 14, T = 26, B = 46, TOP = 150;
+  const screen = { ...x }, walk = { ...x, ...WALK };
+  const at = (s, n) => Math.max(0, M.run({ ...s, help: n }).worth);
+  const most = Math.max(at(screen, 0), at(walk, 0), 100000), step = [50, 100, 200, 250, 500, 1000, 2000, 5000].map((v) => v * 1000).find((v) => most / v <= 5) || 1e7, high = Math.ceil(most / step) * step;
+  const X = (n) => L + (n / TOP) * (W - L - R), Y = (v) => T + (1 - v / high) * (H - T - B);
+  box.innerHTML = ""; const svg = make(box, "svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Highest price of the robot against calls for help per 1,000 picks" });
+  for (let v = 0; v <= high + 1; v += step) { make(svg, "line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)" }); make(svg, "text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end" }, v ? short(v) : "0"); }
+  make(svg, "text", { x: 0, y: 12 }, "highest price, zł");
+  for (const n of [0, 50, 100, 150]) make(svg, "text", { x: X(n), y: H - B + 18, "text-anchor": n ? (n === TOP ? "end" : "middle") : "start" }, n);
+  make(svg, "text", { x: W - R, y: H - 6, "text-anchor": "end" }, "calls for help per 1,000 picks");
+  make(svg, "line", { x1: X(15), x2: X(15), y1: T, y2: H - B, stroke: "var(--soft)", "stroke-dasharray": "2 4" });
+  make(svg, "text", { x: X(15) + 6, y: H - B - 10 }, W < 520 ? "15: Plus One, 2023" : "15: 60 robots of Plus One Robotics, 2023");
+  for (const [s, color] of [[walk, "var(--two)"], [screen, "var(--one)"]]) {
+    let d = ""; for (let n = 0; n <= TOP; n += 1) d += (n ? "L" : "M") + X(n).toFixed(1) + " " + Y(at(s, n)).toFixed(1);
+    make(svg, "path", { d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" });
+  }
+  make(svg, "circle", { cx: X(x.help), cy: Y(at(screen, x.help)), r: 5, fill: "var(--one)", stroke: "var(--card)", "stroke-width": 2 });
+  const guide = make(svg, "line", { y1: T, y2: H - B, stroke: "var(--ink)", "stroke-width": 1, visibility: "hidden" });
+  const tip = document.createElement("div"); tip.className = "tip"; box.append(tip);
+  svg.addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect(), n = Math.round(Math.min(TOP, Math.max(0, ((((e.clientX - r.left) / r.width) * W - L) / (W - L - R)) * TOP)));
+    guide.setAttribute("x1", X(n)); guide.setAttribute("x2", X(n)); guide.setAttribute("visibility", "visible");
+    tip.textContent = ""; for (const [t, s, c] of [["from a screen", screen, "--one"], ["on foot", walk, "--two"]]) { const line = document.createElement("div"), b = document.createElement("b"); b.textContent = money(at(s, n)); b.style.color = "var(--ink)"; line.style.borderLeft = `3px solid var(${c})`; line.style.paddingLeft = "7px"; line.append(b, " " + t); tip.append(line); }
+    const foot = document.createElement("div"); foot.textContent = n + " calls per 1,000 picks"; foot.style.color = "var(--soft)"; tip.append(foot);
+    tip.style.display = "block"; const px = (X(n) / W) * r.width; tip.style.left = (px + 14 + tip.offsetWidth > r.width ? px - tip.offsetWidth - 14 : px + 14) + "px"; tip.style.top = "36px";
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; guide.setAttribute("visibility", "hidden"); });
+  const row = (n) => `<tr><td>${n}</td><td class="n">${money(at(screen, n))}</td><td class="n">${money(at(walk, n))}</td></tr>`;
+  $("table").innerHTML = `<tr><th>Calls per 1,000</th><th class="n">From a screen</th><th class="n">On foot</th></tr>` + [0, 1, 5, 15, 30, 50, 70, 100, 150].map(row).join("");
+}
+
+const MOVES = [["Person: 200 or 450 picks per hour", { person: 200 }, { person: 450 }], ["1 or 3 shifts", { shifts: 1 }, { shifts: 3 }], ["Poland or Germany", { country: "Poland" }, { country: "Germany" }], ["Robot: 250 or 550 picks per hour", { robot: 250 }, { robot: 550 }],
+  ["0 or 2 unnoticed mistakes per 1,000", { silent: 0 }, { silent: 2 }], ["Station busy 60% or 95% of the time", { busy: 0.6 }, { busy: 0.95 }], ["Pay at the minimum or 30% above", { abovePay: 0 }, { abovePay: 0.3 }], ["In use for 3 or 8 years", { years: 3 }, { years: 8 }], ["1 or 70 calls for help per 1,000", { help: 1 }, { help: 70 }]];
+function bars() {
+  const box = $("bars"), W = Math.max(300, box.clientWidth || 640), narrow = W < 520, L = narrow ? 0 : 262, R = 52, h = narrow ? 46 : 30, H = h * MOVES.length + 6;
+  const now = Math.max(0, M.run(x).worth);
+  const list = MOVES.map(([name, a, b]) => { const v = [a, b].map((s) => Math.max(0, M.run({ ...x, ...s }).worth)).sort((p, q) => p - q); return { name, low: v[0], high: v[1] }; }).sort((p, q) => q.high - q.low - (p.high - p.low));
+  const most = Math.max(...list.map((b) => b.high), 1), X = (v) => L + (v / most) * (W - L - R);
+  box.innerHTML = ""; const svg = make(box, "svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Range of the highest price when one thing changes" });
+  list.forEach((b, i) => {
+    const y = i * h + (narrow ? 20 : 6);
+    make(svg, "text", { x: 0, y: narrow ? y - 5 : y + 13, fill: "var(--ink)" }, b.name);
+    const bar = make(svg, "rect", { x: X(b.low), y, width: Math.max(3, X(b.high) - X(b.low)), height: 18, rx: 4, fill: "var(--one)" });
+    make(bar, "title", {}, `${b.name}: ${money(b.low)} to ${money(b.high)}`);
+    make(svg, "text", { x: X(b.high) + 6, y: y + 13 }, short(b.high));
+    if (X(b.low) - L > 44) make(svg, "text", { x: X(b.low) - 6, y: y + 13, "text-anchor": "end" }, short(b.low));
+  });
+  // the value set above; in the narrow layout the line is broken, so that it does not cross the names
+  for (let i = 0; i < (narrow ? list.length : 1); i++) make(svg, "line", { x1: X(now), x2: X(now), y1: narrow ? i * h + 18 : 0, y2: narrow ? i * h + 40 : H, stroke: "var(--ink)", "stroke-width": 1, "stroke-dasharray": "3 3" });
+}
+
+function draw() {
+  for (const [key, , , , , show] of S) $("o-" + key).textContent = show(x[key]);
+  const r = M.run(x), call = r.worth - M.run({ ...x, help: x.help + 1 }).worth, slip = r.worth - M.run({ ...x, silent: x.silent + 1 }).worth;
+  $("worth").textContent = money(r.worth);
+  $("words").textContent = r.worth <= 0 ? "With these numbers people are cheaper even if the robot is free." :
+    `An hour of work costs ${r.hour.toFixed(0)} zł. People need ${r.people.toFixed(0)} zł for 1,000 picks, the robot ${(r.help + r.mistakes).toFixed(0)} zł for help and mistakes. One mistake that nobody notices costs as much as ${Math.round(slip / call)} calls for help.`;
+  lines(); bars();
+}
+const sync = () => { for (const [key] of S) $(key).value = x[key]; for (const e of document.querySelectorAll("[name=country]")) e.checked = e.value === x.country; for (const e of document.querySelectorAll("[name=shifts]")) e.checked = +e.value === x.shifts; };
+$("controls").addEventListener("input", (e) => { const t = e.target; if (t.name === "country") x.country = t.value; else if (t.name === "shifts") x.shifts = +t.value; else x[t.id] = +t.value; draw(); });
+$("controls").addEventListener("reset", (e) => { e.preventDefault(); Object.assign(x, M.DEFAULTS); sync(); draw(); });
+$("controls").addEventListener("submit", (e) => e.preventDefault());
+const SOURCES = [
+  ["Minimum wage in Poland, 4,950 zł a month", "Regulation of 14 September 2026, Dz.U. 2026 item 1213", "https://www.gov.pl/web/rodzina/minimalne-wynagrodzenie-za-prace"],
+  ["Employer's contributions in Poland, 20.48% and 1.5% for the pension plan PPK", "fakturownia.pl", "https://fakturownia.pl/aktualnosci/minimalne-wynagrodzenie-2027-4950-zl-i-co-z-tego-wynika-dla-pracodawcy"],
+  ["Minimum wage in Germany, 14.60 € an hour", "German federal government", "https://www.bundesregierung.de/breg-de/aktuelles/gesetzliche-neuregelungen-2027-2467604"],
+  ["1 € = 4.44 zł", "National Bank of Poland, 23 December 2026", "https://api.nbp.pl/api/exchangerates/rates/a/eur/2026-12-23/?format=json"],
+  ["15 calls for help per 1,000 picks (3.8 of 250 million)", "Plus One Robotics, the company's own numbers for 60 robots in 2023", "https://www.plusonerobotics.com/blog/on-our-bet-on-human-in-the-loop-automation"],
+  ["6 seconds of help from a screen", "The head of Plus One Robotics in Robotics 24/7", "https://www.robotics247.com/article/how-supervised-autonomy-keeps-robot-arms-moving"],
+  ["Robot with 400 picks per hour", "My assumption. Nomagic says \"up to 500\"", "https://nomagic.ai/solution/picking/"],
+  ["Person with 300 picks per hour, station busy 80% of the time, 5 years of use, 8% service, 7% interest, 40 zł per mistake, 90 seconds of help on foot, contributions of 21% and absences in Germany", "My assumptions, please move the sliders", ""],
+];
+$("sources").innerHTML = "<tr><th>Number</th><th>Source</th></tr>"; for (const [what, who, url] of SOURCES) { const tr = $("sources").insertRow(); tr.insertCell().textContent = what; const c = tr.insertCell(); if (url) { const a = document.createElement("a"); a.href = url; a.textContent = who; c.append(a); } else c.textContent = who; }
+sync(); draw(); addEventListener("resize", () => { lines(); bars(); });
+</script>
+</body>
+</html>
