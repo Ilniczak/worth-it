@@ -1,5 +1,7 @@
 # What is a picking robot worth, if it asks for help?
 
+[![tests](https://github.com/Ilniczak/worth-it/actions/workflows/tests.yml/badge.svg)](https://github.com/Ilniczak/worth-it/actions/workflows/tests.yml)
+
 A page with sliders and one number: the highest price a warehouse can pay for a robot station that picks products, compared with people who do
 the same job in 2027. Robot makers do not publish prices, so I turned the question around.
 
