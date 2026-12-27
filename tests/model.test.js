@@ -36,3 +36,17 @@ test("the limit is where the price is only just paid back", () => {
   near(M.run({ help: n }).worth, 400000);
   assert.equal(M.limit({}, 1e9), null);
 });
+
+test("the sentences next to the examples are true", () => {
+  const [start, small, help, mistakes, germany] = M.EXAMPLES.map(([, change]) => M.run(change)), D = M.DEFAULTS;
+  assert.deepEqual([D.country, D.shifts, D.robot, D.person, D.help, D.helpSeconds], ["Poland", 2, 400, 300, 15, 6]);
+  assert.ok(small.worth < start.worth / 2);
+  assert.ok(Math.abs(1 - help.worth / start.worth - 0.1) < 0.02);
+  assert.ok(mistakes.worth < start.worth / 2 && mistakes.worth < help.worth);
+  assert.ok(germany.hour > 2 * start.hour && germany.worth > 3 * start.worth);
+});
+
+test("only settings far from the sources raise a doubt", () => {
+  for (const [name, change] of M.EXAMPLES) assert.deepEqual(M.doubts({ ...M.DEFAULTS, ...change }), [], name);
+  assert.equal(M.doubts({ ...M.DEFAULTS, robot: 900, help: 0, person: 80 }).length, 3);
+});

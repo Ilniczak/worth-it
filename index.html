@@ -12,7 +12,7 @@
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:1120px;margin:0 auto;padding:48px 24px 72px}
 h1{font-size:clamp(28px,4.2vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-h2{font-size:18px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 4px}h3{font-size:15px;margin:26px 0 12px}
 p{margin:0 0 12px;max-width:68ch}.lead{font-size:18px;color:var(--soft)}
 .grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:32px 16px 56px}.result{display:contents}.result .card:first-child{order:-1}}
@@ -24,8 +24,9 @@ p{margin:0 0 12px;max-width:68ch}.lead{font-size:18px;color:var(--soft)}
 .switch input{position:absolute;opacity:0;pointer-events:none}
 .switch label:has(:checked){background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line);font-weight:600}
 .switch label:has(:focus-visible){outline:2px solid var(--focus);outline-offset:1px}
-.row{margin:0 0 13px}.row label{display:flex;justify-content:space-between;gap:12px;font-size:14px}.row output{font-weight:600;white-space:nowrap}
+.row{margin:0 0 18px}.row label{display:flex;justify-content:space-between;gap:12px;font-size:14px}.row output{font-weight:600;white-space:nowrap}
 input[type=range]{width:100%;margin:5px 0 0;accent-color:var(--ink)}
+.hint{font-size:13px;line-height:1.4;color:var(--soft);margin:3px 0 0}
 legend{padding:0;font-size:13px;color:var(--soft);margin-bottom:6px}
 fieldset{border:0;padding:0;margin:0}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
@@ -40,13 +41,45 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
 .wide{overflow-x:auto}
 details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:var(--soft)}
 section{margin-top:40px}a{color:inherit}
+.start{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;margin-top:28px}
+.start ol{margin:0;padding-left:20px}.start li{margin:0 0 6px;padding-left:4px}
+.examples{margin-top:28px}.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choices button{padding:9px 14px}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+button:hover{border-color:var(--soft)}:is(button,a,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#lesson{font-size:15px;min-height:3em;max-width:92ch;margin:0}
+.big+p{margin-bottom:10px}#doubts{margin-top:14px;font-size:14px}#doubts ul{margin:4px 0 0;padding-left:18px}#doubts li{margin:0 0 3px}
+.now{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;text-align:center;font-size:15px}.now[hidden]{display:none}.now b{white-space:nowrap}
+html{scroll-padding-bottom:64px}
+@media(max-width:860px){.start{grid-template-columns:minmax(0,1fr)}#lesson{min-height:6em}}
 button{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
   <h1>What is a picking robot worth, if it asks for help?</h1>
-  <p class="lead">Move the sliders. The number is the highest price a warehouse can pay for one robot station and still not lose money compared with people doing the same job in 2027.</p>
+  <p class="lead">Describe a warehouse and a robot. The page tells you the highest price the warehouse can pay for the robot and still not lose money, compared with people doing the same job in 2027.</p>
+
+  <div class="start">
+    <div>
+      <h2>What the robot does</h2>
+      <p>A picking robot takes a product out of one box and puts it into another, for example to fill an online order. Every product it moves is one pick.</p>
+      <p>Sometimes the robot gets stuck and calls a person. The person helps from a screen or walks over. Both cost time, and this page shows how much money that is.</p>
+    </div>
+    <div>
+      <h2>How to use the page</h2>
+      <ol>
+        <li>Choose an example below. You don't need to know any numbers.</li>
+        <li>Look at the big amount. A robot that costs less than this saves money.</li>
+        <li>Move one slider at a time and watch how the amount changes.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="examples">
+    <h2 id="examples-name">Try an example</h2>
+    <div class="choices" id="examples" role="group" aria-labelledby="examples-name"></div>
+    <p id="lesson" aria-live="polite"></p>
+  </div>
 
   <div class="grid">
     <form class="card" id="controls">
@@ -62,20 +95,25 @@ button{font:inherit;font-size:14px;border:1px solid var(--line);background:none;
       <div class="card">
         <p class="small">The robot is worth at most</p>
         <div class="big" id="worth" aria-live="polite"></div>
+        <p id="meaning"></p>
         <p class="small" id="words"></p>
+        <div id="doubts" hidden><b>Before you believe this number</b><ul></ul></div>
         <hr>
         <h2>How calls for help eat the value</h2>
+        <p class="small">Further to the right the robot asks for help more often. The blue dot is your robot. On the orange line a person walks over and helps for 90 seconds, and the robot stands still for two minutes.</p>
         <div class="legend"><span><i style="background:var(--one)"></i>help from a screen</span><span><i style="background:var(--two)"></i>somebody walks to the robot</span></div>
         <div class="plot" id="plot"></div>
         <details><summary>The same as a table</summary><div class="wide"><table id="table"></table></div></details>
       </div>
       <div class="card" style="margin-top:24px">
         <h2>What moves the value most</h2>
-        <p class="small">Every bar changes one thing and leaves the rest as set above.</p>
+        <p class="small">Every bar changes one thing and leaves the rest as you set it. A long bar means that this thing matters a lot, so find out your real number for it first. The dashed line is your result.</p>
         <div id="bars" style="margin-top:12px"></div>
       </div>
     </div>
   </div>
+
+  <div class="now" id="now" aria-hidden="true" hidden>The robot is worth at most <b></b></div>
 
   <section>
     <h2>Where the numbers come from</h2>
@@ -142,7 +180,25 @@ button{font:inherit;font-size:14px;border:1px solid var(--line);background:none;
     return low;
   }
 
-  root.model = { COUNTRY, DEFAULTS, run, limit, hourly };
+  // name, what it changes, what it shows. The tests check that the sentences are true.
+  const EXAMPLES = [
+    ["Start values", {}, "Poland, two shifts. The robot moves 400 products per hour and a person 300. The robot asks for help 15 times per 1,000 picks."],
+    ["Small warehouse", { shifts: 1, busy: 0.6 }, "One shift, and there is work for only 60% of it. The robot stands still for most of the day, so it is worth less than half as much."],
+    ["Robot often asks for help", { help: 70 }, "70 calls per 1,000 picks instead of 15. Somebody answers from a screen in 6 seconds, so the robot loses only about a tenth of its value. The orange line shows the price if somebody has to walk over every time."],
+    ["Robot makes mistakes", { silent: 2 }, "Two of every 1,000 products go wrong and nobody notices. That takes away more than half of the value, far more than 70 calls for help do."],
+    ["Three shifts in Germany", { country: "Germany", shifts: 3 }, "An hour of work costs more than twice as much as in Poland, and the robot works day and night. It is worth more than three times as much."],
+  ];
+
+  // settings that are far from everything in the list of sources
+  function doubts(x) {
+    const list = [];
+    if (x.robot > 500) list.push(`You set the robot to ${x.robot} picks per hour. Nomagic, a robot maker, says "up to 500".`);
+    if (x.help < 5) list.push(`You set ${x.help} calls for help. In 2023, 60 real robots needed about 15 per 1,000 picks.`);
+    if (x.person < 150 || x.person > 500) list.push(`You set a person to ${x.person} picks per hour. I start with 300, so measure it in a real warehouse.`);
+    return list;
+  }
+
+  root.model = { COUNTRY, DEFAULTS, EXAMPLES, run, limit, hourly, doubts };
 })(window);
 </script>
 <script>
@@ -151,22 +207,33 @@ const WALK = { helpSeconds: 90, waiting: 1, stopSeconds: 120 };
 const money = (v) => (v <= 0 ? "nothing" : Math.round(v / 1000).toLocaleString("en-GB").replace(/,/g, " ") + " 000 zł");
 const short = (v) => Math.round(v / 1000).toLocaleString("en-GB").replace(/,/g, " ") + "k";
 const S = [
-  ["help", "Calls for help per 1,000 picks", 0, 150, 1, (v) => v],
-  ["helpSeconds", "Time to solve one call", 2, 120, 1, (v) => v + " s"],
-  ["stopSeconds", "Robot stands still per call", 2, 180, 1, (v) => v + " s"],
-  ["silent", "Mistakes nobody notices, per 1,000", 0, 5, 0.1, (v) => v.toFixed(1)],
-  ["mistake", "Cost of one such mistake", 5, 150, 5, (v) => v + " zł"],
-  ["robot", "Robot, picks per hour", 100, 900, 10, (v) => v],
-  ["person", "Person at the same station, picks per hour", 80, 700, 10, (v) => v],
-  ["abovePay", "Pay above the minimum wage", 0, 0.6, 0.05, (v) => Math.round(100 * v) + "%"],
-  ["busy", "Share of the shift with work", 0.3, 1, 0.05, (v) => Math.round(100 * v) + "%"],
-  ["years", "Years in use", 2, 10, 1, (v) => v],
+  "When the robot gets stuck",
+  ["help", "Calls for help per 1,000 picks", 0, 150, 1, (v) => v, "How often the robot gets stuck and a person has to help. 60 real robots needed about 15."],
+  ["helpSeconds", "Time to solve one call", 2, 120, 1, (v) => v + " s", "How long the person is busy. About 6 seconds from a screen, much longer on foot."],
+  ["stopSeconds", "Robot stands still per call", 2, 180, 1, (v) => v + " s", "How long the robot waits until it can go on."],
+  "When something goes wrong",
+  ["silent", "Mistakes nobody notices, per 1,000 picks", 0, 5, 0.1, (v) => v.toFixed(1), "For example the wrong product in a parcel that has already left."],
+  ["mistake", "Cost of one such mistake", 5, 150, 5, (v) => v + " zł", "For example the return and a second parcel."],
+  "How fast the work goes",
+  ["robot", "Robot, picks per hour", 100, 900, 10, (v) => v, "How many products it moves in an hour when nothing goes wrong."],
+  ["person", "Person at the same station, picks per hour", 80, 700, 10, (v) => v, "How many products a person moves in the same place. This changes the result a lot, so measure it if you can."],
+  "Pay and time",
+  ["abovePay", "Pay above the minimum wage", 0, 0.6, 0.05, (v) => Math.round(100 * v) + "%", "0% means that people earn the minimum wage."],
+  ["busy", "Share of the shift with work", 0.3, 1, 0.05, (v) => Math.round(100 * v) + "%", "100% means that there is always a product waiting."],
+  ["years", "Years in use", 2, 10, 1, (v) => v, "How long you keep the robot before you replace it."],
 ];
+const SLIDERS = S.filter(Array.isArray);
 const x = { ...M.DEFAULTS };
-for (const [key, name, min, max, step] of S) {
-  const row = document.createElement("div"); row.className = "row";
-  row.innerHTML = `<label for="${key}"><span>${name}</span><output id="o-${key}" for="${key}"></output></label><input type="range" id="${key}" min="${min}" max="${max}" step="${step}">`;
+for (const item of S) {
+  if (typeof item === "string") { const h = document.createElement("h3"); h.textContent = item; $("sliders").append(h); continue; }
+  const [key, name, min, max, step, , hint] = item, row = document.createElement("div"); row.className = "row";
+  row.innerHTML = `<label for="${key}"><span>${name}</span><output id="o-${key}" for="${key}"></output></label><input type="range" id="${key}" min="${min}" max="${max}" step="${step}" aria-describedby="h-${key}"><p class="hint" id="h-${key}">${hint}</p>`;
   $("sliders").append(row);
+}
+for (const [name, change] of M.EXAMPLES) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+  b.addEventListener("click", () => { Object.assign(x, M.DEFAULTS, change); sync(); draw(); });
+  $("examples").append(b);
 }
 const make = (parent, tag, set, text) => { const e = document.createElementNS(NS, tag); for (const k in set) e.setAttribute(k, set[k]); if (text != null) e.textContent = text; parent.append(e); return e; };
 
@@ -223,14 +290,22 @@ function bars() {
 }
 
 function draw() {
-  for (const [key, , , , , show] of S) $("o-" + key).textContent = show(x[key]);
+  for (const [key, , , , , show] of SLIDERS) $("o-" + key).textContent = show(x[key]);
   const r = M.run(x), call = r.worth - M.run({ ...x, help: x.help + 1 }).worth, slip = r.worth - M.run({ ...x, silent: x.silent + 1 }).worth;
   $("worth").textContent = money(r.worth);
-  $("words").textContent = r.worth <= 0 ? "With these numbers people are cheaper even if the robot is free." :
-    `An hour of work costs ${r.hour.toFixed(0)} zł. People need ${r.people.toFixed(0)} zł for 1,000 picks, the robot ${(r.help + r.mistakes).toFixed(0)} zł for help and mistakes. One mistake that nobody notices costs as much as ${Math.round(slip / call)} calls for help.`;
+  $("now").lastElementChild.textContent = money(r.worth);
+  $("meaning").textContent = r.worth <= 0 ? "With these numbers people are cheaper even if the robot is free." :
+    `If the robot costs less than this, it saves money over ${x.years} years. If it costs more, people are cheaper.`;
+  $("words").textContent = `An hour of work costs ${r.hour.toFixed(0)} zł. People need ${r.people.toFixed(0)} zł for 1,000 picks. For the same picks the robot needs ${(r.help + r.mistakes).toFixed(0)} zł for help and mistakes, and on top of that its price, service and interest.` +
+    (r.worth > 0 ? ` One mistake that nobody notices costs as much as ${Math.round(slip / call)} calls for help.` : "");
+  const doubts = M.doubts(x);
+  $("doubts").hidden = !doubts.length; $("doubts").lastElementChild.replaceChildren(...doubts.map((text) => { const li = document.createElement("li"); li.textContent = text; return li; }));
+  const example = M.EXAMPLES.findIndex(([, change]) => Object.entries({ ...M.DEFAULTS, ...change }).every(([key, v]) => x[key] === v));
+  [...$("examples").children].forEach((e, i) => e.setAttribute("aria-pressed", i === example));
+  $("lesson").textContent = example < 0 ? "These are your own numbers. Choose an example to start again." : M.EXAMPLES[example][2];
   lines(); bars();
 }
-const sync = () => { for (const [key] of S) $(key).value = x[key]; for (const e of document.querySelectorAll("[name=country]")) e.checked = e.value === x.country; for (const e of document.querySelectorAll("[name=shifts]")) e.checked = +e.value === x.shifts; };
+const sync = () => { for (const [key] of SLIDERS) $(key).value = x[key]; for (const e of document.querySelectorAll("[name=country]")) e.checked = e.value === x.country; for (const e of document.querySelectorAll("[name=shifts]")) e.checked = +e.value === x.shifts; };
 $("controls").addEventListener("input", (e) => { const t = e.target; if (t.name === "country") x.country = t.value; else if (t.name === "shifts") x.shifts = +t.value; else x[t.id] = +t.value; draw(); });
 $("controls").addEventListener("reset", (e) => { e.preventDefault(); Object.assign(x, M.DEFAULTS); sync(); draw(); });
 $("controls").addEventListener("submit", (e) => e.preventDefault());
@@ -245,6 +320,9 @@ const SOURCES = [
   ["Person with 300 picks per hour, station busy 80% of the time, 5 years of use, 8% service, 7% interest, 40 zł per mistake, 90 seconds of help on foot, contributions of 21% and absences in Germany", "My assumptions, please move the sliders", ""],
 ];
 $("sources").innerHTML = "<tr><th>Number</th><th>Source</th></tr>"; for (const [what, who, url] of SOURCES) { const tr = $("sources").insertRow(); tr.insertCell().textContent = what; const c = tr.insertCell(); if (url) { const a = document.createElement("a"); a.href = url; a.textContent = who; c.append(a); } else c.textContent = who; }
+// while the big amount is out of sight and the sliders are not, a bar at the bottom repeats it
+const seen = {}, watch = new IntersectionObserver((list) => { for (const e of list) seen[e.target.id] = e.isIntersecting; $("now").hidden = seen.worth || !seen.controls; });
+watch.observe($("worth")); watch.observe($("controls"));
 sync(); draw(); addEventListener("resize", () => { lines(); bars(); });
 </script>
 </body>
