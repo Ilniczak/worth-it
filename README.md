@@ -5,9 +5,9 @@
 A page with sliders and one number: the highest price a warehouse can pay for a robot station that picks products, compared with people who do
 the same job in 2027. Robot makers do not publish prices, so I turned the question around.
 
-Open `index.html`. It is one file, it needs no installation and no internet.
+**[Try it in the browser](https://ilniczak.github.io/worth-it/)**, or download `index.html` and open it. It is one file, it needs no installation and no internet.
 
-![The page](media/page.png)
+[![The page](media/page.png)](https://ilniczak.github.io/worth-it/)
 
 ## What I learned from it
 
